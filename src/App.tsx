@@ -7,13 +7,14 @@ import Index from './pages/Index';
 import AuthPage from './pages/AuthPage';
 import Dashboard from './pages/Dashboard';
 import Booking from './pages/Booking';
+import { LanguageProvider } from '@/lib/language';
 import NotFound from './pages/NotFound';
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider><Toaster /><Sonner /><BrowserRouter>
+    <LanguageProvider><TooltipProvider><Toaster /><Sonner /><BrowserRouter>
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/login" element={<AuthPage />} />
@@ -22,7 +23,7 @@ const App = () => (
         <Route path="/business/:slug" element={<Booking />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </BrowserRouter></TooltipProvider>
+    </BrowserRouter></TooltipProvider></LanguageProvider>
   </QueryClientProvider>
 );
 
