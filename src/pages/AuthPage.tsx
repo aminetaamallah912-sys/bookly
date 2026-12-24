@@ -4,17 +4,18 @@ import { ArrowLeft, ArrowRight, CalendarDays, Eye, EyeOff, LoaderCircle } from '
 import { supabase } from '@/integrations/supabase/client';
 
 type Mode='login'|'signup'|'forgot'|'reset';
+const PLATFORM_OWNER_EMAIL='bookly.bussiness@gmail.com';
 export default function AuthPage() {
   const location=useLocation(); const navigate=useNavigate(); const signup=location.pathname==='/signup';
   const [mode,setMode]=useState<Mode>(signup?'signup':'login'); const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [name,setName]=useState('');
   const [show,setShow]=useState(false); const [busy,setBusy]=useState(false); const [message,setMessage]=useState(''); const [error,setError]=useState('');
   useEffect(()=>{setMode(signup?'signup':'login');},[signup]);
-  useEffect(()=>{let recovery=false;const {data:{subscription}}=supabase.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY'){recovery=true;setMode('reset');}else if(event==='SIGNED_IN'&&!recovery){navigate('/dashboard');}});supabase.auth.getSession().then(({data})=>{if(data.session&&!recovery)navigate('/dashboard');});return()=>subscription.unsubscribe();},[navigate]);
+  useEffect(()=>{let recovery=false;const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;setMode('reset');}else if(event==='SIGNED_IN'&&!recovery){navigate(session?.user.email?.toLowerCase()===PLATFORM_OWNER_EMAIL?'/platform-admin':'/dashboard');}});supabase.auth.getSession().then(({data})=>{if(data.session&&!recovery)navigate(data.session.user.email?.toLowerCase()===PLATFORM_OWNER_EMAIL?'/platform-admin':'/dashboard');});return()=>subscription.unsubscribe();},[navigate]);
   const submit=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');setMessage('');try{
     if(mode==='forgot'){const{error:e}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:new URL('/login',window.location.origin).href});if(e)throw e;setMessage('Check your inbox for a password reset link.');}
     else if(mode==='reset'){const{error:e}=await supabase.auth.updateUser({password});if(e)throw e;setMessage('Your password has been updated. You can now sign in.');setMode('login');}
-    else if(mode==='signup'){const{data,error:e}=await supabase.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:new URL('/dashboard',window.location.origin).href}});if(e)throw e;if(data.session)navigate('/dashboard');else setMessage('Account created. Check your email to confirm, then sign in.');}
-    else{const{error:e}=await supabase.auth.signInWithPassword({email,password});if(e)throw e;navigate('/dashboard');}
+    else if(mode==='signup'){const{data,error:e}=await supabase.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:new URL('/dashboard',window.location.origin).href}});if(e)throw e;if(data.session)navigate(data.session.user.email?.toLowerCase()===PLATFORM_OWNER_EMAIL?'/platform-admin':'/dashboard');else setMessage('Account created. Check your email to confirm, then sign in.');}
+    else{const{error:e}=await supabase.auth.signInWithPassword({email,password});if(e)throw e;navigate(email.trim().toLowerCase()===PLATFORM_OWNER_EMAIL?'/platform-admin':'/dashboard');}
   }catch(e){setError(e instanceof Error?e.message:'Something went wrong. Please try again.');}finally{setBusy(false);}};
   const title=mode==='signup'?'Make room for what matters.':mode==='forgot'?'A fresh start.':mode==='reset'?'Choose a new password.':'Welcome back.';
   const formLabel=mode==='signup'?'YOUR NEXT CHAPTER STARTS HERE':mode==='forgot'?'ACCOUNT RECOVERY':mode==='reset'?'PASSWORD RESET':'YOUR WORKSPACE AWAITS';

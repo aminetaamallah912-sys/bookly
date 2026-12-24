@@ -7,6 +7,7 @@ import Index from './pages/Index';
 import AuthPage from './pages/AuthPage';
 import Dashboard from './pages/Dashboard';
 import Booking from './pages/Booking';
+import PlatformAdmin from './pages/PlatformAdmin';
 import { LanguageProvider } from '@/lib/language';
 import NotFound from './pages/NotFound';
 
@@ -20,6 +21,7 @@ const App = () => (
         <Route path="/login" element={<AuthPage />} />
         <Route path="/signup" element={<AuthPage />} />
         <Route path="/dashboard/*" element={<Dashboard />} />
+        <Route path="/platform-admin" element={<PlatformAdmin />} />
         <Route path="/business/:slug" element={<Booking />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
